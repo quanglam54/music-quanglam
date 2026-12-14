@@ -373,6 +373,8 @@
     display:grid;place-items:center;color:#fff;box-shadow:0 6px 20px rgba(0,0,0,.5)}
   .yt-guard .gplay svg{width:26px;height:26px;margin-left:3px}
   .video-wrap.large{max-width:880px}
+  body.pip-on .video-wrap::after{content:"Đang phát ở cửa sổ thu nhỏ";position:absolute;inset:0;z-index:5;display:grid;place-items:center;
+    background:#000;color:#aaa;font-size:14px;pointer-events:none}
   .video-wrap:fullscreen{max-width:none;width:100%;height:100%;border-radius:0}
   .video-wrap:-webkit-full-screen{max-width:none;width:100%;height:100%;border-radius:0}
   /* hiển thị trọn vẹn khung hình video (không phóng to cắt mép) */
@@ -803,6 +805,7 @@
           <button class="vf-volbtn" id="volBtn" onclick="event.stopPropagation();toggleMute()" title="Tắt tiếng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a9 9 0 0 1 0 14"/></svg></button>
           <input type="range" id="vol" class="vf-vol" min="0" max="100" value="100" oninput="setVol(this.value)" onclick="event.stopPropagation()">
           <button id="vfGear" onclick="event.stopPropagation();toggleSettings()" title="Cài đặt: tốc độ phát, chất lượng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+          <button id="vfPip" onclick="event.stopPropagation();togglePiP()" title="Thu nhỏ (cửa sổ nổi)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><rect x="12" y="11" width="8" height="7" rx="1" fill="currentColor"/></svg></button>
           <button id="vfFull" onclick="event.stopPropagation();goFullscreen()" title="Toàn màn hình / Thu nhỏ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M3 16v3a2 2 0 0 0 2 2h3"/></svg></button>
         </div>
       </div></div>
@@ -815,6 +818,10 @@
       <button onclick="goFullscreen()" title="Toàn màn hình">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
         Toàn màn hình
+      </button>
+      <button id="pipBtn" onclick="togglePiP()" title="Thu nhỏ: cửa sổ nổi chỉ có video, luôn nằm trên cùng">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><rect x="12" y="11" width="8" height="7" rx="1" fill="currentColor"/></svg>
+        Thu nhỏ
       </button>
       <button id="radioBtn" class="on" onclick="toggleRadio()" title="Tự phát nhạc liên quan">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 8-8M4 12a8 8 0 0 0 8 8"/><circle cx="12" cy="12" r="2.5"/></svg>
@@ -1964,8 +1971,10 @@ setInterval(()=>{
 setInterval(()=>{ if(player&&ytReady&&isPlaying&&LYRICS.length&&player.getCurrentTime){ syncLyrics(player.getCurrentTime()||0); } },220);
 
 /* ============ YOUTUBE IFRAME API ============ */
-window.onYouTubeIframeAPIReady=function(){
-  player=new YT.Player('yt',{
+window.onYouTubeIframeAPIReady=function(){ player=makeYTPlayer(YT,'yt'); };
+/* tạo player YouTube (dùng chung cho khung chính & cửa sổ thu nhỏ PiP) */
+function makeYTPlayer(YTns, el){
+  return new YTns.Player(el,{
     height:'100%',width:'100%',
     playerVars:{playsinline:1,rel:0,modestbranding:1,controls:0,iv_load_policy:3,fs:0,disablekb:1},
     events:{
@@ -2001,7 +2010,71 @@ window.onYouTubeIframeAPIReady=function(){
       onError:()=>{ if(QUEUE.length && CUR>=0){ toast('Bài này không phát được, chuyển bài...'); setTimeout(next,800); } }
     }
   });
-};
+}
+
+/* ============ THU NHỎ (Picture-in-Picture): cửa sổ nổi chỉ có đúng khung video ============ */
+let pipWin=null, pipBusy=false, pipIconTO=null;
+function pipSnapshot(){
+  let id=null,t=0,play=false;
+  try{ const d=player&&player.getVideoData&&player.getVideoData(); id=d&&d.video_id; }catch(_){}
+  if(!id && QUEUE[CUR]) id=QUEUE[CUR].id;
+  try{ t=player.getCurrentTime()||0; play=player.getPlayerState()===1 || (wantPlay&&!userPaused); }catch(_){}
+  return {id,t,play};
+}
+function pipDestroyPlayer(){ ytReady=false; try{ player&&player.destroy(); }catch(_){} player=null; }
+async function togglePiP(){
+  if(pipWin){ pipWin.close(); return; }
+  if(pipBusy) return;
+  if(!('documentPictureInPicture' in window)){ toast('Trình duyệt chưa hỗ trợ thu nhỏ — dùng Chrome/Edge bản mới trên máy tính nhé'); return; }
+  if(!QUEUE[CUR]){ toast('Chưa có bài nào đang phát'); return; }
+  pipBusy=true;
+  const snap=pipSnapshot();
+  let w;
+  try{ w=await documentPictureInPicture.requestWindow({width:480,height:270}); }
+  catch(e){ pipBusy=false; toast('Không mở được cửa sổ thu nhỏ'); return; }
+  pipWin=w;
+  const d=w.document;
+  d.title=(QUEUE[CUR]&&QUEUE[CUR].title)||'quanglam music';
+  d.head.innerHTML='<meta charset="utf-8"><style>'
+    +'html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:system-ui,sans-serif}'
+    +'#pv,#pv iframe{position:absolute;inset:0;width:100%!important;height:100%!important;border:0}'
+    +'#pg{position:absolute;inset:0;z-index:2;cursor:pointer}'
+    +'#pc{position:absolute;left:0;right:0;bottom:0;z-index:3;display:flex;justify-content:center;gap:10px;padding:14px 8px 10px;'
+    +'background:linear-gradient(transparent,rgba(0,0,0,.75));opacity:0;transition:opacity .2s}'
+    +'body:hover #pc{opacity:1}'
+    +'#pc button{width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.15);color:#fff;display:grid;place-items:center;cursor:pointer}'
+    +'#pc button:hover{background:rgba(255,255,255,.3)}#pc svg{width:20px;height:20px}'
+    +'</style>';
+  const I={prev:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zM9.5 12 18 18V6z"/></svg>',
+           next:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg>',
+           play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>',
+           pause:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>',
+           back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M14 14l-4-4M10 14v-4h4"/></svg>'};
+  d.body.innerHTML='<div id="pv"><div id="pvi"></div></div><div id="pg"></div><div id="pc">'
+    +'<button id="pbPrev" title="Bài trước">'+I.prev+'</button><button id="pbPlay" title="Phát/Dừng">'+I.pause+'</button>'
+    +'<button id="pbNext" title="Bài sau">'+I.next+'</button><button id="pbBack" title="Về lại trang">'+I.back+'</button></div>';
+  d.getElementById('pg').onclick=()=>togglePlay();
+  d.getElementById('pbPlay').onclick=()=>togglePlay();
+  d.getElementById('pbPrev').onclick=()=>prev();
+  d.getElementById('pbNext').onclick=()=>next();
+  d.getElementById('pbBack').onclick=()=>{ w.close(); window.focus(); };
+  pipIconTO=setInterval(()=>{ const b=d.getElementById('pbPlay'); if(b) b.innerHTML=isPlaying?I.pause:I.play; },400);
+  // chuyển phát sang cửa sổ thu nhỏ
+  pipDestroyPlayer();
+  document.body.classList.add('pip-on');
+  pendingCue={id:snap.id,t:snap.t,play:snap.play}; pendingId=null;
+  w.onYouTubeIframeAPIReady=()=>{ if(pipWin===w){ player=makeYTPlayer(w.YT, d.getElementById('pvi')); } pipBusy=false; };
+  const sc=d.createElement('script'); sc.src='https://www.youtube.com/iframe_api'; d.head.appendChild(sc);
+  w.addEventListener('pagehide',()=>{
+    const back=pipSnapshot();
+    clearInterval(pipIconTO); pipWin=null; pipBusy=false;
+    pipDestroyPlayer();
+    document.body.classList.remove('pip-on');
+    if(!$('yt')){ const n=document.createElement('div'); n.id='yt'; $('videoWrap').prepend(n); }
+    pendingCue=back.id?back:null;
+    player=makeYTPlayer(YT,'yt');
+  });
+}
 (function loadYT(){ const s=document.createElement('script'); s.src='https://www.youtube.com/iframe_api'; document.head.appendChild(s); })();
 
 /* ============ TỰ PHÁT (radio) + HẸN GIỜ + ÂM LƯỢNG ============ */
