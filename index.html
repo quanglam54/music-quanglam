@@ -2063,8 +2063,12 @@ async function togglePiP(){
   pipDestroyPlayer();
   document.body.classList.add('pip-on');
   pendingCue={id:snap.id,t:snap.t,play:snap.play}; pendingId=null;
-  w.onYouTubeIframeAPIReady=()=>{ if(pipWin===w){ player=makeYTPlayer(w.YT, d.getElementById('pvi')); } pipBusy=false; };
-  const sc=d.createElement('script'); sc.src='https://www.youtube.com/iframe_api'; d.head.appendChild(sc);
+  /* nhúng pip.html (địa chỉ thật của web) để YouTube có Referer hợp lệ — tránh lỗi 153 */
+  const fr=d.createElement('iframe'); fr.allow='autoplay; encrypted-media; picture-in-picture';
+  fr.src=new URL('pip.html', location.href).href;
+  fr.onload=()=>{ const fw=fr.contentWindow;
+    fw.ytReadyP.then(()=>{ if(pipWin===w){ player=makeYTPlayer(fw.YT, fw.document.getElementById('pvi')); } pipBusy=false; }); };
+  d.getElementById('pv').replaceChildren(fr);
   w.addEventListener('pagehide',()=>{
     const back=pipSnapshot();
     clearInterval(pipIconTO); pipWin=null; pipBusy=false;
