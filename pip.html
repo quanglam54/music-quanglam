@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="robots" content="noindex">
+<title>quanglam music — thu nhỏ</title>
+<!-- Trang con cho cửa sổ thu nhỏ (PiP). Cửa sổ PiP có địa chỉ about:blank nên YouTube
+     không nhận được Referer → lỗi 153. Nhúng trang này (địa chỉ thật của web) vào PiP
+     để trình phát YouTube chạy bên trong nó là có Referer hợp lệ. -->
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}
+#pvi,iframe{position:absolute;inset:0;width:100%!important;height:100%!important;border:0}</style>
+</head><body><div id="pvi"></div>
+<script>window.ytReadyP=new Promise(function(r){ window.onYouTubeIframeAPIReady=r; });</script>
+<script src="https://www.youtube.com/iframe_api"></script>
+</body></html>
